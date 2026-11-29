@@ -861,7 +861,9 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
 
       @Override
       public boolean allowViewRequest (TdlibMessageViewer.Viewport viewport) {
-        return isFocused && !readMessagesDisabled();
+        // Ghost mode suppresses the server request in Tdlib, while the local viewer must keep
+        // tracking viewed messages so the current chat position can be restored later.
+        return isFocused;
       }
     });
     subscribeForUpdates();
@@ -2836,7 +2838,7 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
   }
 
   public boolean readMessagesDisabled () {
-    return controller.isInForceTouchMode() || Settings.instance().dontReadMessages() || tdlib.settings().shouldBlockReadReceipts();
+    return controller.isInForceTouchMode() || Settings.instance().dontReadMessages();
   }
 
   private boolean canRead () {

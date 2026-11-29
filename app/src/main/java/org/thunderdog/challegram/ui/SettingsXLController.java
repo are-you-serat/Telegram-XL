@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SettingsXLController extends RecyclerViewController<Void> implements View.OnClickListener {
-  private static final String CLIENT_CHANNEL_URL = "https://t.me/telega_xl";
+  private static final String CLIENT_CHANNEL_URL = "https://t.me/the_tgxl";
 
   private SettingsAdapter adapter;
 
