@@ -1,4 +1,19 @@
-# [Telegram X](https://play.google.com/store/apps/details?id=org.thunderdog.challegram) — a slick experimental Telegram client based on [TDLib](https://core.telegram.org/tdlib).
+# Telegram XL
+
+Telegram XL is a fork of [Telegram X](https://github.com/TGX-Android/Telegram-X) with restrictions removed and ghost features that violate Telegram's Terms of Service.
+
+This project is unofficial, is not affiliated with Telegram, and may put accounts using modified builds at risk. Use it at your own responsibility.
+
+## Modifications
+
+* Sponsored messages are requested and marked as viewed, but hidden from the UI.
+* Self-destruct updates are ignored for already loaded messages where the client can intercept them.
+* Screenshots are allowed in secret chats without sending screenshot notifications.
+* Emulator detection is disabled and TDLib receives `is_emulator=false`.
+
+## Upstream project
+
+[Telegram X](https://play.google.com/store/apps/details?id=org.thunderdog.challegram) is an experimental Telegram client based on [TDLib](https://core.telegram.org/tdlib).
 
 ![Telegram X](/images/feature.png)
 
