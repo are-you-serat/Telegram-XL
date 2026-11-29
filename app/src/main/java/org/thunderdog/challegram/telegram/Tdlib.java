@@ -7659,6 +7659,10 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
 
   @TdlibThread
   private void updateMessageContent (TdApi.UpdateMessageContent update) {
+    if (isExpiredMessageContent(update.newContent)) {
+      return;
+    }
+
     listeners.updateMessageContent(update);
     context.global().notifyUpdateMessageContent(this, update);
 
@@ -7676,6 +7680,18 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         Td.assertMessageContent_e4738066();
         break;
       }
+    }
+  }
+
+  private static boolean isExpiredMessageContent (TdApi.MessageContent content) {
+    switch (content.getConstructor()) {
+      case TdApi.MessageExpiredPhoto.CONSTRUCTOR:
+      case TdApi.MessageExpiredVideo.CONSTRUCTOR:
+      case TdApi.MessageExpiredVoiceNote.CONSTRUCTOR:
+      case TdApi.MessageExpiredVideoNote.CONSTRUCTOR:
+        return true;
+      default:
+        return false;
     }
   }
 
@@ -7764,7 +7780,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
 
   @TdlibThread
   private void updateMessagesDeleted (TdApi.UpdateDeleteMessages update) {
-    if (update.fromCache) {
+    if (update.fromCache || (ChatId.isSecret(update.chatId) && !update.isPermanent)) {
       return;
     }
 
