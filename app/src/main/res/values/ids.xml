@@ -530,6 +530,14 @@
   <item type="id" name="btn_counter" />
   <item type="id" name="btn_removePhoto" />
   <item type="id" name="btn_settings" />
+  <item type="id" name="btn_xlSettings" />
+  <item type="id" name="controller_xlSettings" />
+  <item type="id" name="btn_xlGhostMode" />
+  <item type="id" name="btn_xlGhostTyping" />
+  <item type="id" name="btn_xlGhostOnline" />
+  <item type="id" name="btn_xlGhostInstantOffline" />
+  <item type="id" name="btn_xlGhostReadReceipts" />
+  <item type="id" name="btn_xlChannel" />
   <item type="id" name="btn_toggleNewSetting" />
   <item type="id" name="btn_lottie" />
   <item type="id" name="btn_chatPermissions" />

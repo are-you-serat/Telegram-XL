@@ -17,6 +17,7 @@ Telegram XL is a fork of Telegram X with restrictions removed and ghost features
 * Interceptable self-destruct updates are ignored for messages already loaded in the UI.
 * Secret-chat screenshots are allowed and screenshot notifications are suppressed.
 * Emulator detection is disabled and the client reports `is_emulator=false` to TDLib.
+* Per-account ghost settings suppress typing actions, online presence, read receipts, and can force immediate offline status.
 
 ## Verification
 

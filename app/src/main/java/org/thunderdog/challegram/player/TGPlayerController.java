@@ -1120,7 +1120,7 @@ public class TGPlayerController implements GlobalMessageListener, ProximityManag
       if (newState != STATE_NONE) {
         notifyTrackState(targetListeners, tdlib, message.chatId, message.id, TD.getFileId(message), newState);
         if (message.chatId != 0 && message.id != 0) {
-          tdlib.client().send(new TdApi.OpenMessageContent(message.chatId, message.id), tdlib.silentHandler());
+          tdlib.send(new TdApi.OpenMessageContent(message.chatId, message.id), tdlib.typedOkHandler());
         }
       }
 

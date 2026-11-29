@@ -283,7 +283,9 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       this.client = Client.create(this, this, this);
       tdlib.updateParameters(client);
       if (Config.NEED_ONLINE) {
-        if (tdlib.isOnline) {
+        if (tdlib.settings().shouldForceOffline()) {
+          client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(false)), tdlib.okHandler());
+        } else if (tdlib.isOnline && !tdlib.settings().shouldHideOnline()) {
           client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(true)), tdlib.okHandler());
         }
       }
@@ -1711,6 +1713,12 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   public <T extends TdApi.Object> void send (TdApi.Function<T> function, ResultHandler<T> handler) {
+    if (shouldSuppressGhostFunction(function)) {
+      // All ghost-suppressed functions return Ok. Complete the callback locally so UI state machines don't stall.
+      @SuppressWarnings("unchecked") T result = (T) new TdApi.Ok();
+      handler.onResult(result, null);
+      return;
+    }
     send(client(), function, handler);
   }
 
@@ -1723,7 +1731,38 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   private <T extends TdApi.Object> void send (TdApi.Function<T> function, Client.ResultHandler handler) {
+    if (shouldSuppressGhostFunction(function)) {
+      handler.onResult(new TdApi.Ok());
+      return;
+    }
     send(client(), function, handler);
+  }
+
+  private boolean shouldSuppressGhostFunction (TdApi.Function<?> function) {
+    if (settingsManager == null) {
+      return false;
+    }
+    final int constructor = function.getConstructor();
+    if (settings().shouldBlockTyping() && constructor == TdApi.SendChatAction.CONSTRUCTOR) {
+      TdApi.ChatAction action = ((TdApi.SendChatAction) function).action;
+      return action.getConstructor() != TdApi.ChatActionCancel.CONSTRUCTOR;
+    }
+    if (!settings().shouldBlockReadReceipts()) {
+      return false;
+    }
+    switch (constructor) {
+      case TdApi.ViewMessages.CONSTRUCTOR:
+      case TdApi.OpenMessageContent.CONSTRUCTOR:
+      case TdApi.OpenStory.CONSTRUCTOR:
+      case TdApi.ReadAllChatMentions.CONSTRUCTOR:
+      case TdApi.ReadAllChatReactions.CONSTRUCTOR:
+      case TdApi.ReadAllDirectMessagesChatTopicReactions.CONSTRUCTOR:
+      case TdApi.ReadAllForumTopicMentions.CONSTRUCTOR:
+      case TdApi.ReadAllForumTopicReactions.CONSTRUCTOR:
+        return true;
+      default:
+        return false;
+    }
   }
 
   private static <T extends TdApi.Object> void send (Client client, TdApi.Function<T> function, Client.ResultHandler handler) {
@@ -1791,6 +1830,10 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   void sendOptional (TdApi.Function<?> function, Client.ResultHandler handler) {
+    if (shouldSuppressGhostFunction(function)) {
+      handler.onResult(new TdApi.Ok());
+      return;
+    }
     performOptional(client -> client.send(function, handler), null);
   }
 
@@ -1869,7 +1912,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         read = true;
       }
       if (chat.unreadMentionCount > 0) {
-        client().send(new TdApi.ReadAllChatMentions(chat.id), okHandler());
+        send(new TdApi.ReadAllChatMentions(chat.id), okHandler());
         read = true;
       }
       if (read) {
@@ -3991,7 +4034,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         }
       }
       if (!hasPasscode(chat) && chat.lastMessage != null) {
-        client().send(new TdApi.ViewMessages(chatId, new long[] {chat.lastMessage.id}, source, true), okHandler(after));
+        send(new TdApi.ViewMessages(chatId, new long[] {chat.lastMessage.id}, source, true), okHandler(after));
       }
     }
   }
@@ -4780,7 +4823,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   // Actions
 
   public void sendScreenshotMessage (long chatId, long[] messageIds) {
-    client().send(new TdApi.ViewMessages(chatId, messageIds, new TdApi.MessageSourceScreenshot(), false), messageHandler());
+    send(new TdApi.ViewMessages(chatId, messageIds, new TdApi.MessageSourceScreenshot(), false), messageHandler());
   }
 
   public void sendMessage (long chatId, @Nullable TdApi.MessageTopic topicId, @Nullable TdApi.InputMessageReplyTo replyTo, TdApi.MessageSendOptions options, TdApi.Animation animation) {
@@ -6643,6 +6686,12 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   public void setOnline (boolean isOnline) {
+    if (isOnline && settings().shouldHideOnline()) {
+      if (settings().shouldForceOffline()) {
+        forceOffline();
+      }
+      return;
+    }
     if (this.isOnline != isOnline) {
       this.isOnline = isOnline;
       Log.i("SetOnline accountId:%d -> %b", accountId, isOnline);
@@ -6650,6 +6699,24 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         performOptional(client -> client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(isOnline)), okHandler()), null);
       }
       // cache().setPauseStatusRefreshers(!isOnline);
+    }
+  }
+
+  void applyGhostModeSettings () {
+    if (!settings().isGhostModeEnabled()) {
+      setOnline(true);
+    } else if (settings().shouldForceOffline()) {
+      forceOffline();
+    } else if (!settings().shouldHideOnline()) {
+      setOnline(true);
+    }
+  }
+
+  private void forceOffline () {
+    this.isOnline = false;
+    Log.i("ForceOffline accountId:%d", accountId);
+    if (Config.NEED_ONLINE) {
+      performOptional(client -> client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(false)), okHandler()), null);
     }
   }
 

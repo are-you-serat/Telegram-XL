@@ -737,6 +737,17 @@ public class TdlibSettingsManager implements CleanupStartupDelegate {
 
   public static final long PREFERENCE_HIDE_ARCHIVE = 1;
   public static final long PREFERENCE_MUTE_NON_CONTACTS = 1 << 1;
+  public static final long PREFERENCE_XL_GHOST_MODE = 1L << 2;
+  public static final long PREFERENCE_XL_GHOST_TYPING = 1L << 3;
+  public static final long PREFERENCE_XL_GHOST_ONLINE = 1L << 4;
+  public static final long PREFERENCE_XL_GHOST_INSTANT_OFFLINE = 1L << 5;
+  public static final long PREFERENCE_XL_GHOST_READ_RECEIPTS = 1L << 6;
+  private static final long PREFERENCE_XL_GHOST_CONFIGURED = 1L << 7;
+  private static final long PREFERENCE_XL_GHOST_FEATURES =
+    PREFERENCE_XL_GHOST_TYPING |
+    PREFERENCE_XL_GHOST_ONLINE |
+    PREFERENCE_XL_GHOST_INSTANT_OFFLINE |
+    PREFERENCE_XL_GHOST_READ_RECEIPTS;
 
   public boolean needHideArchive () {
     return getUserPreference(PREFERENCE_HIDE_ARCHIVE);
@@ -744,6 +755,65 @@ public class TdlibSettingsManager implements CleanupStartupDelegate {
 
   public boolean needMuteNonContacts () {
     return getUserPreference(PREFERENCE_MUTE_NON_CONTACTS);
+  }
+
+  public boolean isGhostModeEnabled () {
+    return getUserPreference(PREFERENCE_XL_GHOST_MODE);
+  }
+
+  public boolean isGhostTypingEnabled () {
+    return getGhostFeature(PREFERENCE_XL_GHOST_TYPING);
+  }
+
+  public boolean isGhostOnlineEnabled () {
+    return getGhostFeature(PREFERENCE_XL_GHOST_ONLINE);
+  }
+
+  public boolean isGhostInstantOfflineEnabled () {
+    return getGhostFeature(PREFERENCE_XL_GHOST_INSTANT_OFFLINE);
+  }
+
+  public boolean isGhostReadReceiptsEnabled () {
+    return getGhostFeature(PREFERENCE_XL_GHOST_READ_RECEIPTS);
+  }
+
+  public boolean shouldBlockTyping () {
+    return isGhostModeEnabled() && isGhostTypingEnabled();
+  }
+
+  public boolean shouldHideOnline () {
+    return isGhostModeEnabled() && isGhostOnlineEnabled();
+  }
+
+  public boolean shouldForceOffline () {
+    return isGhostModeEnabled() && isGhostInstantOfflineEnabled();
+  }
+
+  public boolean shouldBlockReadReceipts () {
+    return isGhostModeEnabled() && isGhostReadReceiptsEnabled();
+  }
+
+  public void setGhostModeEnabled (boolean enabled) {
+    setUserPreference(PREFERENCE_XL_GHOST_MODE, enabled);
+    tdlib.applyGhostModeSettings();
+  }
+
+  public void setGhostTypingEnabled (boolean enabled) {
+    setGhostFeature(PREFERENCE_XL_GHOST_TYPING, enabled);
+  }
+
+  public void setGhostOnlineEnabled (boolean enabled) {
+    setGhostFeature(PREFERENCE_XL_GHOST_ONLINE, enabled);
+    tdlib.applyGhostModeSettings();
+  }
+
+  public void setGhostInstantOfflineEnabled (boolean enabled) {
+    setGhostFeature(PREFERENCE_XL_GHOST_INSTANT_OFFLINE, enabled);
+    tdlib.applyGhostModeSettings();
+  }
+
+  public void setGhostReadReceiptsEnabled (boolean enabled) {
+    setGhostFeature(PREFERENCE_XL_GHOST_READ_RECEIPTS, enabled);
   }
 
   public void toggleUserPreference (long key) {
@@ -759,6 +829,23 @@ public class TdlibSettingsManager implements CleanupStartupDelegate {
 
   private boolean getUserPreference (long key) {
     return BitwiseUtils.hasFlag(getUserPreferences(), key);
+  }
+
+  private boolean getGhostFeature (long key) {
+    long preferences = getUserPreferences();
+    return !BitwiseUtils.hasFlag(preferences, PREFERENCE_XL_GHOST_CONFIGURED) || BitwiseUtils.hasFlag(preferences, key);
+  }
+
+  private void setGhostFeature (long key, boolean value) {
+    long preferences = getUserPreferences();
+    if (!BitwiseUtils.hasFlag(preferences, PREFERENCE_XL_GHOST_CONFIGURED)) {
+      preferences |= PREFERENCE_XL_GHOST_CONFIGURED | PREFERENCE_XL_GHOST_FEATURES;
+    }
+    long newPreferences = BitwiseUtils.setFlag(preferences, key, value);
+    if (getUserPreferences() != newPreferences) {
+      Settings.instance().putLong(key(PREFERENCES_KEY, tdlib.id()), _userPreferences = newPreferences);
+      notifyPreferenceChanged(key, value);
+    }
   }
 
   public boolean setUserPreference (long key, boolean value) {
@@ -791,8 +878,10 @@ public class TdlibSettingsManager implements CleanupStartupDelegate {
   }
 
   private void notifyPreferenceChanged (long key, boolean value) {
-    for (PreferenceChangeListener listener : preferenceListeners) {
-      listener.onPreferenceChanged(tdlib, key, value);
+    if (preferenceListeners != null) {
+      for (PreferenceChangeListener listener : preferenceListeners) {
+        listener.onPreferenceChanged(tdlib, key, value);
+      }
     }
   }
 

@@ -26,7 +26,7 @@ google_services.file=
 app.id=org.example.tgx
 
 ## Project name
-app.name=TGX Example
+app.name=Telegram XL
 
 ## Link to the app's website. If unavailable, link to the market page could be used.
 app.download_url=https://telegram.org/dlx

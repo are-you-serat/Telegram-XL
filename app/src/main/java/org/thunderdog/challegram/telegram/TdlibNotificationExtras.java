@@ -196,7 +196,7 @@ public class TdlibNotificationExtras {
   public void read (Tdlib tdlib) {
     boolean needToast = tdlib.notifications().isUnknownGroup(notificationGroupId);
     if (areMentions) {
-      tdlib.client().send(new TdApi.ReadAllChatMentions(chatId), tdlib.silentHandler());
+      tdlib.send(new TdApi.ReadAllChatMentions(chatId), tdlib.typedOkHandler());
     } else {
       tdlib.readMessages(chatId, messageIds, new TdApi.MessageSourceNotification());
     }

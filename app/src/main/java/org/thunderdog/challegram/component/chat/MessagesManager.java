@@ -861,7 +861,7 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
 
       @Override
       public boolean allowViewRequest (TdlibMessageViewer.Viewport viewport) {
-        return isFocused;
+        return isFocused && !readMessagesDisabled();
       }
     });
     subscribeForUpdates();
@@ -1638,7 +1638,8 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
       for (int i = 0; i < sponsoredMessages.messages.length; i++) {
         messageIds[i] = sponsoredMessages.messages[i].messageId;
       }
-      tdlib.send(new TdApi.ViewMessages(chatId, messageIds, loader.messageSource(), false), tdlib.typedOkHandler());
+      // Sponsored impressions must still be recorded even when regular read receipts are blocked.
+      tdlib.client().send(new TdApi.ViewMessages(chatId, messageIds, loader.messageSource(), false), tdlib.silentHandler());
     });
   }
 
@@ -2835,7 +2836,7 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
   }
 
   public boolean readMessagesDisabled () {
-    return controller.isInForceTouchMode() || Settings.instance().dontReadMessages();
+    return controller.isInForceTouchMode() || Settings.instance().dontReadMessages() || tdlib.settings().shouldBlockReadReceipts();
   }
 
   private boolean canRead () {

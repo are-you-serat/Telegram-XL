@@ -10,6 +10,7 @@ This project is unofficial, is not affiliated with Telegram, and may put account
 * Self-destruct updates are ignored for already loaded messages where the client can intercept them.
 * Screenshots are allowed in secret chats without sending screenshot notifications.
 * Emulator detection is disabled and TDLib receives `is_emulator=false`.
+* Per-account ghost mode can suppress typing actions, online presence, read receipts, and immediately switch an account offline.
 
 ## Upstream project
 

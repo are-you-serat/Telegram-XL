@@ -73,6 +73,7 @@ import org.thunderdog.challegram.ui.ListItem;
 import org.thunderdog.challegram.ui.PeopleController;
 import org.thunderdog.challegram.ui.SettingsAdapter;
 import org.thunderdog.challegram.ui.SettingsController;
+import org.thunderdog.challegram.ui.SettingsXLController;
 import org.thunderdog.challegram.unsorted.Settings;
 import org.thunderdog.challegram.unsorted.Test;
 import org.thunderdog.challegram.util.StringList;
@@ -306,6 +307,8 @@ public class DrawerController extends ViewController<Void> implements
       items.add(proxyItem);
     }
     items.add(new ListItem(ListItem.TYPE_DRAWER_ITEM, R.id.btn_help, R.drawable.baseline_help_24, R.string.Help));
+    items.add(new ListItem(ListItem.TYPE_SEPARATOR_FULL));
+    items.add(new ListItem(ListItem.TYPE_DRAWER_ITEM, R.id.btn_xlSettings, R.drawable.baseline_xl_24, R.string.XlSettings));
     items.add(new ListItem(ListItem.TYPE_SEPARATOR_FULL));
     items.add(new ListItem(ListItem.TYPE_DRAWER_ITEM_WITH_RADIO, R.id.btn_night, R.drawable.baseline_brightness_2_24, R.string.NightMode, R.id.btn_night, Theme.isDark()));
     if (Test.NEED_CLICK) {
@@ -889,6 +892,8 @@ public class DrawerController extends ViewController<Void> implements
     } else if (viewId == R.id.btn_help) {
       cancelSupportOpen();
       supportOpen = context.currentTdlib().ui().openSupport(context.navigation().getCurrentStackItem());
+    } else if (viewId == R.id.btn_xlSettings) {
+      openController(new SettingsXLController(context, context.currentTdlib()));
     } else if (viewId == R.id.btn_invite) {
       context.currentTdlib().cache().getInviteText(text -> {
         if (isVisible() && !isDestroyed()) {
