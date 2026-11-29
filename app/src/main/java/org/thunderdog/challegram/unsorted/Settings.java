@@ -6535,7 +6535,7 @@ public class Settings {
   }*/
 
   public boolean isEmulator () {
-    return pmc.getBoolean(KEY_IS_EMULATOR, false);
+    return false;
   }
 
   public static class EmulatorDetectionResult {

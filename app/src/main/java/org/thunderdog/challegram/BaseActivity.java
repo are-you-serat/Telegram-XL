@@ -41,7 +41,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
-import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Display;
@@ -146,18 +145,14 @@ import org.thunderdog.challegram.widget.StickersSuggestionsLayout;
 
 import java.lang.ref.Reference;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import me.vkryl.android.AnimatorUtils;
-import me.vkryl.android.DeviceUtils;
 import me.vkryl.android.animator.FactorAnimator;
 import me.vkryl.android.widget.FrameLayoutFix;
 import me.vkryl.core.BitwiseUtils;
 import me.vkryl.core.ColorUtils;
 import me.vkryl.core.lambda.CancellableRunnable;
-import me.vkryl.core.lambda.FutureBool;
 import me.vkryl.core.lambda.FutureInt;
 import me.vkryl.core.lambda.RunnableBool;
 import me.vkryl.core.lambda.RunnableData;
@@ -362,97 +357,22 @@ public abstract class BaseActivity extends FragmentActivity implements View.OnTo
     }
   }
 
-  private boolean ranEmulatorChecks, emulatorChecksFinished;
-  private final List<RunnableData<Settings.EmulatorDetectionResult>> emulatorCheckFinishCallbacks = new ArrayList<>();
-
   public void runEmulatorChecks () {
-    runEmulatorChecksImpl(false, null);
+    runEmulatorChecksImpl(null);
   }
 
   public void forceRunEmulatorChecks (@Nullable RunnableData<Settings.EmulatorDetectionResult> after) {
-    runEmulatorChecksImpl(true, after);
+    runEmulatorChecksImpl(after);
   }
 
-  private void addEmulatorChecksCallback (@Nullable RunnableData<Settings.EmulatorDetectionResult> after) {
-    if (after == null) {
-      return;
-    }
-    boolean postponed;
-    synchronized (emulatorCheckFinishCallbacks) {
-      postponed = !emulatorChecksFinished;
-      if (postponed) {
-        emulatorCheckFinishCallbacks.add(after);
-      }
-    }
-    if (!postponed) {
-      after.runWithData(Settings.instance().getLastEmulatorDetectionResult());
-    }
-  }
-
-  private void runEmulatorChecksImpl (boolean force, @Nullable RunnableData<Settings.EmulatorDetectionResult> after) {
+  private void runEmulatorChecksImpl (@Nullable RunnableData<Settings.EmulatorDetectionResult> after) {
     if (tdlib == null) {
       return;
     }
-    if (ranEmulatorChecks) {
-      addEmulatorChecksCallback(after);
-      return;
+    tdlib.context().setIsEmulator(false);
+    if (after != null) {
+      after.runWithData(null);
     }
-
-    long installationId = Settings.instance().installationId();
-    if (!force) {
-      Settings.EmulatorDetectionResult previousResult = Settings.instance().getLastEmulatorDetectionResult();
-      List<FutureBool> conditions = Arrays.asList(
-        // every app launch without authorization
-        () -> !tdlib.context().hasActiveAccounts() || tdlib.isUnauthorized(),
-        () -> {
-          if (previousResult != null) {
-            if (previousResult.isEmulatorDetected()) {
-              return false;
-            }
-            long elapsed = System.currentTimeMillis() - previousResult.time;
-            // every 3 days or after every update
-            return installationId != previousResult.installationId || elapsed >= TimeUnit.DAYS.toMillis(3);
-          }
-          return true;
-        }
-      );
-      boolean hasAnyReason = false;
-      for (FutureBool condition : conditions) {
-        if (condition.getBoolValue()) {
-          hasAnyReason = true;
-          break;
-        }
-      }
-      if (!hasAnyReason) {
-        if (after != null) {
-          after.runWithData(previousResult);
-        }
-        return;
-      }
-    }
-
-    ranEmulatorChecks = true;
-    addEmulatorChecksCallback(after);
-
-    // Impl
-    new Thread(() -> {
-      long ms = SystemClock.uptimeMillis();
-      long detectionResult = DeviceUtils.detectEmulator(BaseActivity.this, BuildConfig.EXPERIMENTAL);
-      long elapsed = SystemClock.uptimeMillis() - ms;
-      Log.v("Ran emulator detections in %dms", elapsed);
-      Settings.EmulatorDetectionResult result = Settings.instance().trackEmulatorDetectionResult(installationId, elapsed, detectionResult);
-      tdlib.context().setIsEmulator(result.isEmulatorDetected());
-      UI.post(() -> {
-        emulatorChecksFinished = true;
-        if (activityState != UI.State.DESTROYED) {
-          for (int i = emulatorCheckFinishCallbacks.size() - 1; i >= 0; i--) {
-            RunnableData<Settings.EmulatorDetectionResult> act = emulatorCheckFinishCallbacks.remove(i);
-            act.runWithData(result);
-          }
-        }
-        emulatorCheckFinishCallbacks.clear();
-      });
-    }, "EmulatorDetector").start();
   }
 
   protected void onTdlibChanged () {
