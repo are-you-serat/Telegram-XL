@@ -1616,7 +1616,6 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
 
   private void checkSponsoredMessages () {
     if (sponsoredContext != null) {
-      insertFirstSponsoredMessage();
       return;
     }
     CancellationSignal sponsoredContext = new CancellationSignal();
@@ -1627,27 +1626,17 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
     });
     this.sponsoredContext = sponsoredContext;
 
-    RunnableData<TdApi.SponsoredMessages> act = sponsoredMessages -> controller.runOnUiThreadOptional(() -> {
-      if (sponsoredContext == this.sponsoredContext) {
-        if (Config.TEST_MULTI_SPONSORED_MESSAGES && sponsoredMessages != null && sponsoredMessages.messages.length > 0) {
-          TdApi.SponsoredMessage[] newMessages = new TdApi.SponsoredMessage[100];
-          for (int i = 0; i < newMessages.length; i++) {
-            newMessages[i] = sponsoredMessages.messages[i % sponsoredMessages.messages.length];
-          }
-          sponsoredMessages.messagesBetween = 2;
-          sponsoredMessages.messages = newMessages;
-        }
-        this.sponsoredMessages = sponsoredMessages;
-        insertFirstSponsoredMessage();
+    final long chatId = loader.getChatId();
+    loader.requestSponsoredMessages(chatId, sponsoredMessages -> {
+      if (sponsoredContext != this.sponsoredContext || sponsoredMessages == null || sponsoredMessages.messages.length == 0) {
+        return;
       }
-    });
 
-    loader.requestSponsoredMessages(loader.getChatId(), sponsoredMessages -> {
-      if (sponsoredMessages != null && sponsoredMessages.messages.length > 0) {
-        filterSponsoredMessages(sponsoredMessages, act);
-      } else {
-        act.runWithData(sponsoredMessages);
+      long[] messageIds = new long[sponsoredMessages.messages.length];
+      for (int i = 0; i < sponsoredMessages.messages.length; i++) {
+        messageIds[i] = sponsoredMessages.messages[i].messageId;
       }
+      tdlib.send(new TdApi.ViewMessages(chatId, messageIds, loader.messageSource(), false), tdlib.typedOkHandler());
     });
   }
 
