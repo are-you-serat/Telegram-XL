@@ -119,7 +119,7 @@ public class TdlibMessageViewer {
       this.date = message.date;
       this.isSent = message.sendingState == null;
       this.isSponsored = false;
-      this.shouldRestrictScreenshots = !message.canBeSaved;
+      this.shouldRestrictScreenshots = !ChatId.isSecret(message.chatId) && !message.canBeSaved;
       this.isScreenshotSensitive = TD.isScreenshotSensitive(message);
     }
 
@@ -166,7 +166,7 @@ public class TdlibMessageViewer {
     }
 
     public boolean needScreenshotNotification () {
-      if (isSponsored() || needRestrictScreenshots()) {
+      if (ChatId.isSecret(chatId) || isSponsored() || needRestrictScreenshots()) {
         return false;
       }
       if (BitwiseUtils.hasFlag(flags, Flags.NO_SCREENSHOT_NOTIFICATION)) {
@@ -733,8 +733,8 @@ public class TdlibMessageViewer {
       if (isVisible) {
         if (!state.visibleChatIds.add(visibleChat.chatId))
           throw new IllegalStateException();
-        boolean hasProtectedContent = ChatId.isSecret(visibleChat.chatId);
-        if (!hasProtectedContent) {
+        boolean hasProtectedContent = false;
+        if (!ChatId.isSecret(visibleChat.chatId)) {
           TdApi.Chat chat = context.tdlib.chat(visibleChat.chatId);
           // Allowing screenshots for `chat == null` isn't a problem here,
           // as that chat content would be protected by other components anyway.

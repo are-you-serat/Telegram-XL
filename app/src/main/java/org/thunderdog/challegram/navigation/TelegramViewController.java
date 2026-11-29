@@ -62,6 +62,7 @@ import java.util.List;
 import me.vkryl.android.AnimatorUtils;
 import me.vkryl.android.widget.FrameLayoutFix;
 import me.vkryl.core.ArrayUtils;
+import tgx.td.ChatId;
 
 public abstract class TelegramViewController<T> extends ViewController<T> {
   public TelegramViewController (@NonNull Context context, Tdlib tdlib) {
@@ -196,7 +197,7 @@ public abstract class TelegramViewController<T> extends ViewController<T> {
             ListItem item = chatSearchAdapter.getItem(i);
             if (item != null && item.getData() instanceof TGFoundMessage) {
               TdApi.Message message = ((TGFoundMessage) item.getData()).getMessage();
-              if (!message.canBeSaved) {
+              if (!ChatId.isSecret(message.chatId) && !message.canBeSaved) {
                 shouldDisallowScreenshots = true;
                 break;
               }

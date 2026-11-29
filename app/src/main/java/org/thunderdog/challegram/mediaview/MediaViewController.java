@@ -1742,7 +1742,8 @@ public class MediaViewController extends ViewController<MediaViewController.Args
 
   @Override
   public boolean shouldDisallowScreenshots () {
-    return mode == MODE_SECRET || !stack.getCurrent().canBeSaved() || super.shouldDisallowScreenshots();
+    MediaItem item = stack.getCurrent();
+    return (!ChatId.isSecret(item.getSourceChatId()) && (mode == MODE_SECRET || !item.canBeSaved())) || super.shouldDisallowScreenshots();
   }
 
   @Override

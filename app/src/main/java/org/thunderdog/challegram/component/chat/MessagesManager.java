@@ -323,13 +323,15 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
 
     boolean hasVisibleProtectedContent = false;
 
-    for (int i = first; i <= last; i++) {
-      View view = manager.findViewByPosition(i);
-      if (view instanceof MessageProvider) {
-        TGMessage message = ((MessageProvider) view).getMessage();
-        if (message != null && !message.canBeSaved() && !message.isSponsoredMessage()) {
-          hasVisibleProtectedContent = true;
-          break;
+    if (!isSecretChat()) {
+      for (int i = first; i <= last; i++) {
+        View view = manager.findViewByPosition(i);
+        if (view instanceof MessageProvider) {
+          TGMessage message = ((MessageProvider) view).getMessage();
+          if (message != null && !message.canBeSaved() && !message.isSponsoredMessage()) {
+            hasVisibleProtectedContent = true;
+            break;
+          }
         }
       }
     }
