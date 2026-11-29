@@ -2854,6 +2854,7 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
       return;
     }
 
+    boolean preserveLocalPosition = tdlib.settings().shouldBlockReadReceipts();
     int firstVisibleItemPosition = manager.findFirstVisibleItemPosition();
     int lastVisibleItemPosition = manager.findLastVisibleItemPosition();
 
@@ -2867,7 +2868,8 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
         int top = calculateOffsetInPixels(view, 0) + view.getMeasuredHeight();
         if (overlayHeight == 0 || top > overlayHeight) {
           TGMessage message = adapter.getMessage(firstVisibleItemPosition);
-          if (message == null || !message.isSponsoredMessage() || (firstVisibleItemPosition == 0 && !loader.canLoadBottom())) {
+          if (message == null || !message.isSponsoredMessage() ||
+              (firstVisibleItemPosition == 0 && !loader.canLoadBottom() && !preserveLocalPosition)) {
             break;
           }
         }
@@ -2894,11 +2896,13 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
         scrollMessageId = message.getBiggestId();
         scrollMessageOtherIds = message.getOtherMessageIds(scrollMessageId);
         scrollChatId = message.getChatId();
-        if (threadInfo != null) {
-          readFully = scrollChatId == loader.getChatId() && threadInfo.getLastMessageId() == scrollMessageId;
-        } else {
-          TdApi.Chat chat = tdlib.chat(scrollChatId);
-          readFully = chat != null && chat.lastMessage != null && chat.lastMessage.id == scrollMessageId;
+        if (!preserveLocalPosition) {
+          if (threadInfo != null) {
+            readFully = scrollChatId == loader.getChatId() && threadInfo.getLastMessageId() == scrollMessageId;
+          } else {
+            TdApi.Chat chat = tdlib.chat(scrollChatId);
+            readFully = chat != null && chat.lastMessage != null && chat.lastMessage.id == scrollMessageId;
+          }
         }
         View view = manager.findViewByPosition(firstVisibleItemPosition);
         if (view != null && view.getParent() != null) {

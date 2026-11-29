@@ -67,13 +67,12 @@ public class SettingsXLController extends RecyclerViewController<Void> implement
     List<ListItem> items = new ArrayList<>();
     items.add(new ListItem(ListItem.TYPE_HEADER_PADDED, 0, 0, R.string.XlGhostSection));
     items.add(new ListItem(ListItem.TYPE_SHADOW_TOP));
-    items.add(new ListItem(ListItem.TYPE_RADIO_SETTING, R.id.btn_xlGhostMode, R.drawable.baseline_xl_24, R.string.XlGhostMode));
+    items.add(new ListItem(ListItem.TYPE_RADIO_SETTING, R.id.btn_xlGhostMode, R.drawable.baseline_ghost_24, R.string.XlGhostMode));
     items.add(new ListItem(ListItem.TYPE_RADIO_SETTING, R.id.btn_xlGhostTyping, 0, R.string.XlGhostTyping));
     items.add(new ListItem(ListItem.TYPE_RADIO_SETTING, R.id.btn_xlGhostOnline, 0, R.string.XlGhostOnline));
     items.add(new ListItem(ListItem.TYPE_RADIO_SETTING, R.id.btn_xlGhostInstantOffline, 0, R.string.XlGhostInstantOffline));
     items.add(new ListItem(ListItem.TYPE_RADIO_SETTING, R.id.btn_xlGhostReadReceipts, 0, R.string.XlGhostReadReceipts));
     items.add(new ListItem(ListItem.TYPE_SHADOW_BOTTOM));
-    items.add(new ListItem(ListItem.TYPE_DESCRIPTION, 0, 0, R.string.XlGhostDescription));
 
     items.add(new ListItem(ListItem.TYPE_HEADER, 0, 0, R.string.XlAboutSection));
     items.add(new ListItem(ListItem.TYPE_SHADOW_TOP));

@@ -7,7 +7,6 @@
   <string name="XlGhostOnline">Не отправлять статус «в сети»</string>
   <string name="XlGhostInstantOffline">Мгновенно переходить в оффлайн</string>
   <string name="XlGhostReadReceipts">Не отправлять статус прочтения</string>
-  <string name="XlGhostDescription">Настройки применяются только к текущему аккаунту и сохраняются после перезапуска. Отдельные функции работают, когда включён общий режим призрака.</string>
   <string name="XlAboutSection">О клиенте</string>
   <string name="XlTelegramChannel">Телеграм-канал клиента</string>
 </resources>

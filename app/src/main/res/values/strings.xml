@@ -569,7 +569,6 @@
   <string name="XlGhostOnline">Hide online status</string>
   <string name="XlGhostInstantOffline">Go offline immediately</string>
   <string name="XlGhostReadReceipts">Hide read receipts</string>
-  <string name="XlGhostDescription">These settings apply only to the current account and persist after restart. Individual features are active while ghost mode is enabled.</string>
   <string name="XlAboutSection">About the client</string>
   <string name="XlTelegramChannel">Telegram channel</string>
   <string name="LogOut">Log out</string>
