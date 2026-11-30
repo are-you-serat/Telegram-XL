@@ -3927,6 +3927,10 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
 
   @Override
   public void onMessageSendSucceeded (final TdApi.Message message, final long oldMessageId) {
+    if (message.replyTo != null && loader.getChatId() == message.chatId) {
+      // Sending a reply explicitly reveals chat activity, so read everything before it even in ghost mode.
+      tdlib.client().send(new TdApi.ViewMessages(message.chatId, new long[] {message.id}, loader.messageSource(), true), tdlib.silentHandler());
+    }
     int sentMessageIndex = indexOfSentMessage(message.chatId, oldMessageId);
     if (sentMessageIndex != -1) {
       sentMessages.set(sentMessageIndex, message);
