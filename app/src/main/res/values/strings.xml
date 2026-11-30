@@ -562,7 +562,7 @@
   <string name="biometrics_fail">Unknown biometrics</string>
   <string name="cam_hint">Please allow Telegram XL to use camera in System Settings &gt; Apps &gt; Telegram XL &gt; Permissions</string>
   <string name="Settings">Settings</string>
-  <string name="XlSettings">Telegram XL Settings</string>
+  <string name="XlSettings">XL Settings</string>
   <string name="XlGhostSection">Ghost mode</string>
   <string name="XlGhostMode">Enable ghost mode</string>
   <string name="XlGhostTyping">Hide typing activity</string>

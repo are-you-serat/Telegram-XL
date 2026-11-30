@@ -336,12 +336,25 @@ public class Lang {
 
   private static String getAndroidString (@StringRes int resId) throws Resources.NotFoundException {
     // TODO non-current languagePackInfo
-    return UI.getResources().getString(resId);
+    return getAndroidResources(resId).getString(resId);
   }
 
   private static String getAndroidString (@StringRes int resId, Object... formatArgs) {
     // TODO non-current languagePackInfo
-    return UI.getResources().getString(resId, formatArgs);
+    return getAndroidResources(resId).getString(resId, formatArgs);
+  }
+
+  private static Resources getAndroidResources (@StringRes int resId) {
+    if (getResourceEntryName(resId).startsWith("Xl")) {
+      String languageCode = Settings.instance().getLanguagePackInfo().pluralCode;
+      if (StringUtils.isEmpty(languageCode)) {
+        languageCode = "en";
+      }
+      Configuration configuration = new Configuration(UI.getResources().getConfiguration());
+      configuration.setLocale(Locale.forLanguageTag(languageCode.replace('_', '-')));
+      return AppContext.get().createConfigurationContext(configuration).getResources();
+    }
+    return UI.getResources();
   }
 
   private static final int FLAG_LOWERCASE = 1;
