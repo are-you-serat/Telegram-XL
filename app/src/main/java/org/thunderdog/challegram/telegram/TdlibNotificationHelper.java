@@ -531,6 +531,15 @@ public class TdlibNotificationHelper implements Iterable<TdlibNotificationGroup>
     return 0;
   }
 
+  public void hideChatNotificationsLocally (long chatId) {
+    for (TdlibNotificationGroup group : groups.values()) {
+      if (group.getChatId() == chatId && !group.isEmpty() && !group.isHidden()) {
+        group.markAsHiddenLocally();
+        hideNotificationGroup(group);
+      }
+    }
+  }
+
   public long findSingleMessageId (long chatId) {
     TdlibNotificationGroup oldestGroup = null;
     for (TdlibNotificationGroup group : groups.values()) {

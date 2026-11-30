@@ -405,6 +405,10 @@ public class TdlibNotificationGroup implements Iterable<TdlibNotification> {
     }
   }
 
+  public void markAsHiddenLocally () {
+    setNotificationData(maxNotificationId(), this.flags & ~FLAG_VISIBLE);
+  }
+
   public boolean isHidden () {
     return (flags & FLAG_VISIBLE) == 0 && isHidden(maxNotificationId());
   }

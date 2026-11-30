@@ -3048,6 +3048,9 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
 
   private void onFocus () {
     viewMessages(false);
+    if (!inSpecialMode() && tdlib.settings().shouldBlockReadReceipts()) {
+      tdlib.notifications().hideChatNotificationsLocally(loader.getChatId());
+    }
     saveScrollPosition();
     checkSponsoredMessages();
   }

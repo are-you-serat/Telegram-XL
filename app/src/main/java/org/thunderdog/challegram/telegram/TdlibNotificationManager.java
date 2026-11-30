@@ -146,6 +146,7 @@ public class TdlibNotificationManager implements UI.StateListener, Passcode.Lock
   private static final int UPDATE_CALL_CHANNEL_SETTINGS = 26;
   private static final int DELETE_STALE_CHANNELS = 27;
   private static final int RESET_CALL_CHANNELS = 28;
+  private static final int HIDE_CHAT_NOTIFICATIONS_LOCALLY = 29;
 
   @SuppressWarnings("DeprecatedIsStillUsed")
   @Deprecated
@@ -559,6 +560,10 @@ public class TdlibNotificationManager implements UI.StateListener, Passcode.Lock
           Object[] data = (Object[]) object;
           ((TdlibNotificationManager) data[0]).removeNotificationGroupImpl((TdlibNotificationExtras) data[1]);
           data[0] = data[1] = null;
+          break;
+        }
+        case HIDE_CHAT_NOTIFICATIONS_LOCALLY: {
+          ((TdlibNotificationManager) object).hideChatNotificationsLocallyImpl(BitwiseUtils.mergeLong(arg1, arg2));
           break;
         }
       }
@@ -3180,6 +3185,11 @@ public class TdlibNotificationManager implements UI.StateListener, Passcode.Lock
   }
 
   @AnyThread
+  public void hideChatNotificationsLocally (long chatId) {
+    sendLocked(HIDE_CHAT_NOTIFICATIONS_LOCALLY, chatId);
+  }
+
+  @AnyThread
   public void onUpdateNotifications (TdApi.NotificationSettingsScope scope) {
     sendLocked(null, ON_REBUILD_NOTIFICATIONS, new Object[] {this, scope});
   }
@@ -3280,6 +3290,11 @@ public class TdlibNotificationManager implements UI.StateListener, Passcode.Lock
   @NotificationThread
   private void onChatOpenedImpl (long chatId) {
     notification.onChatOpened(chatId);
+  }
+
+  @NotificationThread
+  private void hideChatNotificationsLocallyImpl (long chatId) {
+    notification.hideChatNotificationsLocally(chatId);
   }
 
   @NotificationThread

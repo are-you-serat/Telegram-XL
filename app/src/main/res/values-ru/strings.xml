@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="XlSettings">Настройки Telegram XL</string>
+  <string name="XlSettings">Настройки XL</string>
   <string name="XlGhostSection">Призрак</string>
-  <string name="XlGhostMode">Включить призрака</string>
+  <string name="XlGhostMode">Включить призрак</string>
   <string name="XlGhostTyping">Не отправлять набор текста</string>
   <string name="XlGhostOnline">Не отправлять статус «в сети»</string>
   <string name="XlGhostInstantOffline">Мгновенно переходить в оффлайн</string>
